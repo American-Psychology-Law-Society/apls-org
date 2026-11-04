@@ -1,0 +1,14 @@
+---
+title: November 2026
+date: 11/1/2026
+image: logo.png
+links:
+- icon: file-earmark-pdf
+  name: Download
+  url: nov2026.pdf
+
+---
+
+```{=html}
+<iframe class="news ar4x3" src="./nov2026.html" title="November 2026 Newsletter"></iframe>
+```

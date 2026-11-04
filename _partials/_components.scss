@@ -222,20 +222,27 @@ a.btn-outline-light {
 
 .tab-content {
   border: none;
+  // Padding lives on .tab-pane; keep this flush so panes control spacing.
   padding: 0;
   background-color: var(--apls-card-bg);  // was lighten(#FBF9F4, 5%) — hardcoded
   color: var(--apls-fg);
   border-radius: 0 0 8px 8px;
 }
 
-.tab-pane { padding: 5px; margin: 20px; }
+// Generous inner padding so tab body text isn't flush against the card
+// edges. Horizontal padding matches $card-spacer-x (1.5rem); slightly less
+// on top because the tab links above carry their own vertical margin.
+.tab-pane { padding: 1rem 1.5rem 1.5rem; margin: 0; }
 
 .nav-tabs {
   border-bottom: none;
+  // When tabs wrap to multiple rows (narrow windows / zoomed pages), flex
+  // line boxes don't share margins — keep the row gap tight.
+  row-gap: 2px;
 
   .nav-link {
     text-align: center;
-    margin: 10px 10px 10px 0;
+    margin: 4px 10px 4px 0;
     font-size: 1.2rem;
     font-weight: 600;
     color: var(--apls-fg);         
@@ -255,6 +262,27 @@ a.btn-outline-light {
       background-color: transparent;
     }
   }
+}
+
+// ── Mobile tabsets ────────────────────────────────────────────────────
+// Long tab labels ("Workshops and Conference Information") wrap into a
+// tall multi-row stack on phones. Switch to a single horizontally
+// scrollable row with compact labels, and trim the pane padding so the
+// text column stays readable on narrow screens.
+@include media-breakpoint-down(md) {
+  .nav-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+
+    .nav-link {
+      font-size: 1rem;
+      min-width: 0;
+      white-space: nowrap;
+    }
+  }
+
+  .tab-pane { padding: 0.75rem 1rem 1rem; }
 }
 
 // ── Custom metadata layout ────────────────────────────────────────────

@@ -409,6 +409,43 @@ extract_newsletter <- function(input_path, output_path, logo_path = NULL,
   return(TRUE)
 }
 
+# Minimal dimension reader for PNG/JPEG/GIF raw bytes (no dependencies).
+# Needed because template <img> tags often omit height, so attribute-based
+# checks can't tell a wide banner/wordmark apart from the leading photo.
+image_dims <- function(raw) {
+  tryCatch({
+    # PNG: 8-byte signature, IHDR width/height are big-endian int32 at 17:24
+    if (length(raw) > 24 && identical(raw[1:4], as.raw(c(0x89, 0x50, 0x4E, 0x47)))) {
+      w <- readBin(raw[17:20], "integer", size = 4, endian = "big")
+      h <- readBin(raw[21:24], "integer", size = 4, endian = "big")
+      return(list(width = w, height = h))
+    }
+    # GIF: width/height little-endian uint16 at bytes 7:10
+    if (length(raw) > 10 && identical(raw[1:3], as.raw(c(0x47, 0x49, 0x46)))) {
+      w <- readBin(raw[7:8], "integer", size = 2, signed = FALSE, endian = "little")
+      h <- readBin(raw[9:10], "integer", size = 2, signed = FALSE, endian = "little")
+      return(list(width = w, height = h))
+    }
+    # JPEG: scan segments for a SOF marker (0xFFC0-0xCFFF except C4/C8/CC)
+    if (length(raw) > 4 && raw[1] == as.raw(0xFF) && raw[2] == as.raw(0xD8)) {
+      i <- 3L
+      n <- length(raw)
+      while (i + 9 <= n) {
+        if (raw[i] != as.raw(0xFF)) { i <- i + 1L; next }
+        marker <- as.integer(raw[i + 1])
+        if (marker >= 0xC0 && marker <= 0xCF && !(marker %in% c(0xC4, 0xC8, 0xCC))) {
+          h <- readBin(raw[(i + 5):(i + 6)], "integer", size = 2, signed = FALSE, endian = "big")
+          w <- readBin(raw[(i + 7):(i + 8)], "integer", size = 2, signed = FALSE, endian = "big")
+          return(list(width = w, height = h))
+        }
+        seglen <- readBin(raw[(i + 2):(i + 3)], "integer", size = 2, signed = FALSE, endian = "big")
+        i <- i + 2L + seglen
+      }
+    }
+    NULL
+  }, error = function(e) NULL)
+}
+
 extract_leading_photo <- function(doc, logo_path) {
   img_nodes <- xml_find_all(doc, "//img")
   for (img in img_nodes) {
@@ -445,6 +482,8 @@ extract_leading_photo <- function(doc, logo_path) {
 
     if (is.null(real_url)) next
 
+    image_data <- NULL
+    mime_type <- "image/png"
     tryCatch({
       if (grepl("^data:", real_url)) {
         # Parse data URI
@@ -456,17 +495,26 @@ extract_leading_photo <- function(doc, logo_path) {
       } else {
         resp <- GET(real_url, user_agent("Mozilla/5.0"), timeout(30))
         image_data <- content(resp, "raw")
-        mime_type <- guess_type(real_url)
-        if (is.na(mime_type)) mime_type <- "image/png"
+        mt <- guess_type(real_url)
+        if (!is.na(mt)) mime_type <- mt
       }
-
-      dir.create(dirname(logo_path), showWarnings = FALSE, recursive = TRUE)
-      writeBin(image_data, logo_path)
-      message("LOGO: Saved leading photo to ", logo_path, " (", mime_type, ")")
-      return(TRUE)
     }, error = function(e) {
       message("WARNING: Could not extract leading photo: ", conditionMessage(e))
     })
+
+    if (is.null(image_data)) next
+
+    # Skip banner/wordmark images using actual pixel dimensions: the
+    # template masthead has no height attribute, so the attribute-based
+    # checks above can't catch it. Aspect > 3 = banner strip, not a photo.
+    dims <- image_dims(image_data)
+    if (!is.null(dims) &&
+        (dims$height < 150 || dims$width / dims$height > 3)) next
+
+    dir.create(dirname(logo_path), showWarnings = FALSE, recursive = TRUE)
+    writeBin(image_data, logo_path)
+    message("LOGO: Saved leading photo to ", logo_path, " (", mime_type, ")")
+    return(TRUE)
   }
 
   message("WARNING: No suitable leading photo found.")

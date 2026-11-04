@@ -6,14 +6,14 @@ Quarto and R source for [ap-ls.org](https://ap-ls.org). Edit `.qmd`, data, and s
 
 Install R, RStudio, and Quarto. From the project root, restore dependencies and install the local helper package:
 
-```r
+``` r
 renv::restore()
 renv::install("./apls-r")
 ```
 
 Preview and build the whole site; single-page previews can leave broken output in `docs/`:
 
-```sh
+``` sh
 quarto preview
 Rscript scripts/build-site.R
 ```
@@ -28,4 +28,4 @@ Commit and push to `main`; Netlify publishes `docs/`. Do not edit generated outp
 
 Keep Google Sheet tab names and column headers unchanged; scripts depend on them. Avoid renaming or moving linked pages and assets.
 
-For repository access, contact [webeditor@ap-ls.org](mailto:webeditor@ap-ls.org).
+For repository access, contact [webeditor\@ap-ls.org](mailto:webeditor@ap-ls.org).

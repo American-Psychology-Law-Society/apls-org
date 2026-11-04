@@ -1,0 +1,14 @@
+---
+title: October 2026
+date: 10/1/2026
+image: logo.png
+links:
+- icon: file-earmark-pdf
+  name: Download
+  url: oct2026.pdf
+
+---
+
+```{=html}
+<iframe class="news ar4x3" src="./oct2026.html" title="October 2026 Newsletter"></iframe>
+```

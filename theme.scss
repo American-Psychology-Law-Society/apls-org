@@ -347,11 +347,9 @@ code {
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
 }
 
-.tab-content {
-  border: none;
-  padding: 2rem;
-  background-color: var(--apls-card-bg);
-}
+// NOTE: .tab-content / .tab-pane styling lives in _partials/_components.scss
+// (the "Tab panels" section). Do not redeclare it here — partials are
+// imported after this file's rules and would win anyway.
 
 
 // ===========================

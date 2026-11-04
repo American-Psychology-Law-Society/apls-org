@@ -63,6 +63,6 @@ Information about workshops and conferences may be sent to the AP-LS email list 
 
 ## Questions?
 
-If you have any questions, contact the [AP-LS Web Editor](mailto:webmaster@ap-ls.org). 
+If you have any questions, contact {{< var email.office >}}
 :::
 :::
