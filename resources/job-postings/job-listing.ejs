@@ -1,30 +1,30 @@
 ```{=html}
 
 <div class="jobs">
-  
-    
-  <% for (const job of items) { console.log(job);%>
 
-    <div class="job-entry">
-      <div class="metadata">
-        <p class="date"><%= job.date %></p>
-      </div>
-      <div class="body">
-        <p class="title"><%= job.title %></p>
-            <p class="details"><%= job.organization %> | <%= job.location %></p>
-          
+  <% for (const job of items) { %>
+    <% const label = `View post: ${job.title}, ${job.organization}, ${job.location}`; %>
     <% if (job.url) { %>
-    <ul class="job-links">
-      <li class="job-link">
-        <a href="<%- job.url %>" class="listing-name">
-        <i class="fa-solid fa-circle-info" style="color: $primary;"></i> View post »
-        </a>
-      </li>
-    </ul>
-  </div>  
+      <a class="job-card" href="<%= job.url %>" aria-label="<%= label %>">
+    <% } else { %>
+      <div class="job-card">
     <% } %>
-  </div>
-  
-     <% } %>
-     
+        <div class="toprow">
+          <p class="role"><%= job.title %></p>
+          <% if (job.date) { %><span class="when">Posted <%= job.date %></span><% } %>
+        </div>
+        <p class="orgline">
+          <span class="org"><%= job.organization %></span><br>
+          <span class="loc"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= job.location %></span>
+        </p>
+        <% if (job.url) { %><div class="cta">View post →</div><% } %>
+    <% if (job.url) { %>
+      </a>
+    <% } else { %>
+      </div>
+    <% } %>
+  <% } %>
+
+</div>
+
 ```

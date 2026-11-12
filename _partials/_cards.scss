@@ -293,15 +293,16 @@ h5,
     &:hover {
       transform: translateY(-2px);
       box-shadow: var(--apls-shadow-hover);
-      // Darken the card AND flip text/icon to cream so hover stays legible
-      background-color: var(--apls-primary);
+      // Gold highlight with the on-accent foreground token (near-black
+      // navy) — legible on #ffcc00 in both light and dark mode.
+      background-color: var(--apls-accent);
 
       .boxed-feature-grid__title {
-        color: var(--apls-nav-fg);
+        color: var(--apls-button-accent-fg);
       }
 
       .boxed-feature-grid__icon i {
-        color: var(--apls-nav-fg);
+        color: var(--apls-button-accent-fg);
       }
     }
 
@@ -337,22 +338,6 @@ h5,
   &__link {
     border-bottom: 0;
     text-decoration: none;
-  }
-}
-
-// Dark mode: the hover fill uses the lightened --apls-primary (#6B9FD4), so
-// cream hover text collapses to ~2.6:1. Use the lighter primary-dark fill
-// with dark text instead (~7.5:1).
-[data-bs-theme="dark"] .boxed-feature-grid__item:hover,
-.quarto-dark .boxed-feature-grid__item:hover {
-  background-color: var(--apls-primary-dark);
-
-  .boxed-feature-grid__title {
-    color: var(--apls-bg);
-  }
-
-  .boxed-feature-grid__icon i {
-    color: var(--apls-bg);
   }
 }
 

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Listing Layout Mockups — AP-LS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@400;600;700&family=Lato:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  /* ── Brand tokens (mirror _brand.yml / theme.scss light palette) ── */
+  :root {
+    --apls-bg: #FBF9F4;
+    --apls-fg: #212529;
+    --apls-primary: #1B3264;
+    --apls-primary-light: #4271B3;
+    --apls-heading: #212529;
+    --apls-muted: #5A6268;
+    --apls-card-bg: #FBFAF5;
+    --apls-bg-alt: #FBF9F4;
+    --apls-card-hover: #e8ebf0;
+    --apls-border: #dee2e6;
+    --apls-accent: #ffcc00;
+    --apls-shadow: 0.3px 0.5px 0.7px hsl(216 48% 28% / 0.34),
+                   0.4px 0.8px 1px -1.2px hsl(216 48% 28% / 0.34),
+                   1px 2px 2.5px -2.5px hsl(216 48% 28% / 0.34);
+    --apls-shadow-hover: 0.3px 0.5px 0.7px hsl(216 48% 28% / 0.36),
+                   0.8px 1.6px 2px -0.8px hsl(216 48% 28% / 0.36),
+                   2.1px 4.1px 5.2px -1.7px hsl(216 48% 28% / 0.36),
+                   5px 10px 12.6px -2.5px hsl(216 48% 28% / 0.36);
+  }
+
+  body {
+    margin: 0;
+    background: var(--apls-bg);
+    color: var(--apls-fg);
+    font-family: 'Lato', sans-serif;
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+  h1, h2, h3 { font-family: 'Proza Libre', sans-serif; color: var(--apls-heading); }
+
+  .page { max-width: 1080px; margin: 0 auto; padding: 2rem 1.5rem 5rem; }
+
+  .variant-label {
+    display: inline-block;
+    background: var(--apls-primary);
+    color: #FBF9F4;
+    font-family: 'Proza Libre', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.9rem;
+    border-radius: 999px;
+    margin-bottom: 0.25rem;
+  }
+  .variant-notes { color: var(--apls-muted); font-size: 0.95rem; margin-top: 0.25rem; }
+  section.mock { margin: 3rem 0 4rem; }
+
+  /* ════════════════════════════════════════════════════════════════
+     VARIANT A — Refined rows (evolution of the current layout)
+     Same anatomy as today: date rail left, body right. Tightened,
+     full-row click target, real hover state, row separators.
+     ════════════════════════════════════════════════════════════════ */
+  .rowsA { border-top: 1px solid var(--apls-border); }
+
+  .rowsA .job {
+    display: flex;
+    gap: 1.25rem;
+    align-items: baseline;
+    padding: 0.9rem 0.75rem;
+    border-bottom: 1px solid var(--apls-border);
+    text-decoration: none;
+    color: inherit;
+    position: relative;
+    transition: background-color 0.15s ease;
+  }
+  .rowsA .job:hover { background-color: var(--apls-card-hover); }
+  .rowsA .job:focus-visible {
+    outline: 3px solid var(--apls-accent);
+    outline-offset: -3px;
+  }
+
+  .rowsA .when {
+    flex: 0 0 6.5rem;
+    font-size: 0.85rem;
+    color: var(--apls-muted);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .rowsA .what { flex: 1 1 auto; min-width: 0; }
+  .rowsA .role {
+    font-family: 'Proza Libre', sans-serif;
+    font-weight: 600;
+    font-size: 1.15rem;
+    color: var(--apls-heading);
+    margin: 0 0 0.1rem;
+  }
+  .rowsA .job:hover .role { color: var(--apls-primary); }
+  .rowsA .orgline { margin: 0; font-size: 0.95rem; color: var(--apls-fg); }
+  .rowsA .org      { font-weight: 600; }
+  .rowsA .loc      { color: var(--apls-muted); }
+  .rowsA .loc::before { content: "·"; margin: 0 0.45rem; }
+  .rowsA .go {
+    flex: 0 0 auto;
+    align-self: center;
+    color: var(--apls-primary);
+    font-size: 1.1rem;
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: all 0.15s ease;
+  }
+  .rowsA .job:hover .go, .rowsA .job:focus-visible .go { opacity: 1; transform: none; }
+
+  /* ════════════════════════════════════════════════════════════════
+     VARIANT B — Cards with accent edge + date pill
+     Matches the site's card language (shadow, rounded, cream surface).
+     ════════════════════════════════════════════════════════════════ */
+  .cardsB { display: grid; gap: 1rem; }
+
+  .cardsB .job {
+    display: block;
+    position: relative;
+    background: var(--apls-card-bg);
+    border: 1px solid var(--apls-border);
+    border-left: 5px solid var(--apls-primary);
+    border-radius: 8px;
+    box-shadow: var(--apls-shadow);
+    padding: 1.1rem 1.4rem 1rem;
+    text-decoration: none;
+    color: inherit;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .cardsB .job:hover {
+    box-shadow: var(--apls-shadow-hover);
+    transform: translateY(-2px);
+  }
+  .cardsB .job:focus-visible {
+    outline: 3px solid var(--apls-accent);
+    outline-offset: 2px;
+  }
+
+  .cardsB .toprow {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .cardsB .role {
+    font-family: 'Proza Libre', sans-serif;
+    font-weight: 600;
+    font-size: 1.2rem;
+    color: var(--apls-heading);
+    margin: 0;
+  }
+  .cardsB .when {
+    flex: 0 0 auto;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--apls-primary);
+    background: #e8ebf0;
+    border-radius: 999px;
+    padding: 0.2rem 0.7rem;
+    white-space: nowrap;
+  }
+  .cardsB .orgline { margin: 0.35rem 0 0; font-size: 0.98rem; }
+  .cardsB .org { font-weight: 600; }
+  .cardsB .loc { color: var(--apls-muted); }
+  .cardsB .loc::before { content: "📍 "; font-size: 0.85em; }
+  .cardsB .cta {
+    margin-top: 0.7rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--apls-primary);
+  }
+  .cardsB .job:hover .cta { text-decoration: underline; }
+
+  /* ════════════════════════════════════════════════════════════════
+     VARIANT C — Compact review table
+     Dense, scannable; best when the goal is reviewing many postings.
+     ════════════════════════════════════════════════════════════════ */
+  .tableC { overflow-x: auto; border: 1px solid var(--apls-border); border-radius: 8px; background: var(--apls-card-bg); box-shadow: var(--apls-shadow); }
+  .tableC table { width: 100%; border-collapse: collapse; font-size: 0.97rem; }
+  .tableC thead th {
+    font-family: 'Proza Libre', sans-serif;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-align: left;
+    color: #FBF9F4;
+    background: var(--apls-primary);
+    padding: 0.55rem 0.9rem;
+  }
+  .tableC tbody tr { border-top: 1px solid var(--apls-border); cursor: pointer; transition: background-color 0.12s ease; }
+  .tableC tbody tr:nth-child(even) { background: rgba(27, 50, 100, 0.03); }
+  .tableC tbody tr:hover { background: var(--apls-card-hover); }
+  .tableC td { padding: 0.6rem 0.9rem; vertical-align: top; }
+  .tableC .role { font-weight: 600; color: var(--apls-heading); }
+  .tableC td.when { white-space: nowrap; color: var(--apls-muted); font-variant-numeric: tabular-nums; font-size: 0.88rem; }
+  .tableC td.loc { color: var(--apls-muted); }
+  .tableC a.stretch { color: inherit; text-decoration: none; }
+  .tableC a.stretch::after { content: ""; position: absolute; inset: 0; }
+  .tableC tbody tr { position: relative; }
+  .tableC tbody tr:focus-within { outline: 3px solid var(--apls-accent); outline-offset: -3px; }
+
+  @media (max-width: 640px) {
+    .rowsA .when { flex-basis: 4.6rem; font-size: 0.78rem; }
+    .tableC thead { display: none; }
+    .tableC td { display: block; padding: 0.15rem 0.9rem; }
+    .tableC td.role { padding-top: 0.7rem; }
+    .tableC td.when { padding-bottom: 0.7rem; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>Job listing layout mockups</h1>
+  <p class="variant-notes">Three alternatives using the site's existing palette, fonts, card shadows, and tokens. Real data from <code>academic-jobs.yml</code> / <code>professional-jobs.yml</code> (including the longest title and longest organization, to stress-test wrapping). Every row/card is a single link with an <code>aria-label</code> naming the job.</p>
+
+  <!-- ── Variant A ─────────────────────────────────────────────── -->
+  <section class="mock">
+    <span class="variant-label">A · Refined rows</span>
+    <h2>Same layout as today, tightened</h2>
+    <p class="variant-notes">Keeps the date rail on the left and the current anatomy. Fixes: full-row click target, hover fill, separator lines instead of floating entries, no 2rem indent, screen-reader-friendly link names.</p>
+
+    <div class="rowsA">
+      <a class="job" href="#" aria-label="View post: Assistant Professor of Psychology, St. Ambrose University, Davenport, Iowa">
+        <span class="when">Nov 3, 2026</span>
+        <span class="what">
+          <p class="role">Assistant Professor of Psychology</p>
+          <p class="orgline"><span class="org">St. Ambrose University</span><span class="loc">Davenport, Iowa</span></p>
+        </span>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+      <a class="job" href="#" aria-label="View post: Forensic Psychology Assistant/Associate Professor or Clinical Assistant/Associate Professor, Arizona State University, Glendale, Arizona">
+        <span class="when">Oct 4, 2026</span>
+        <span class="what">
+          <p class="role">Forensic Psychology Assistant/Associate Professor or Clinical Assistant/Associate Professor</p>
+          <p class="orgline"><span class="org">Arizona State University</span><span class="loc">Glendale, Arizona</span></p>
+        </span>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+      <a class="job" href="#" aria-label="View post: Forensic Psychologist, Cook County Juvenile Court Clinic, Chicago, Illinois">
+        <span class="when">Oct 4, 2026</span>
+        <span class="what">
+          <p class="role">Forensic Psychologist</p>
+          <p class="orgline"><span class="org">Cook County Juvenile Court Clinic — Department of Juvenile Probation, Office of the Chief Judge</span><span class="loc">Chicago, Illinois</span></p>
+        </span>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+      <a class="job" href="#" aria-label="View post: Certified Forensic Examiner / Senior Psychologist, Fulton State Hospital, Fulton, Missouri, remote position">
+        <span class="when">Oct 21, 2026</span>
+        <span class="what">
+          <p class="role">Certified Forensic Examiner / Senior Psychologist</p>
+          <p class="orgline"><span class="org">Fulton State Hospital</span><span class="loc">Fulton, Missouri (Remote)</span></p>
+        </span>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+      <a class="job" href="#" aria-label="View post: Assistant Professor of Teaching, Criminology, Law and Society, UC Irvine, Irvine, California">
+        <span class="when">Sep 9, 2026</span>
+        <span class="what">
+          <p class="role">Assistant Professor of Teaching</p>
+          <p class="orgline"><span class="org">Criminology, Law &amp; Society / UC Irvine</span><span class="loc">Irvine, California</span></p>
+        </span>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ── Variant B ─────────────────────────────────────────────── -->
+  <section class="mock">
+    <span class="variant-label">B · Cards</span>
+    <h2>Card per posting, date as a pill</h2>
+    <p class="variant-notes">Uses the site's card language (surface, shadow, 8px radius, navy accent edge). "Posted" date becomes a small pill; clearer visual hierarchy; most scannable when postings are few.</p>
+
+    <div class="cardsB">
+      <a class="job" href="#" aria-label="View post: Assistant Professor of Psychology, St. Ambrose University, Davenport, Iowa">
+        <div class="toprow">
+          <p class="role">Assistant Professor of Psychology</p>
+          <span class="when">Posted Nov 3</span>
+        </div>
+        <p class="orgline"><span class="org">St. Ambrose University</span><br><span class="loc">Davenport, Iowa</span></p>
+        <div class="cta">View post →</div>
+      </a>
+      <a class="job" href="#" aria-label="View post: Forensic Psychology Assistant/Associate Professor or Clinical Assistant/Associate Professor, Arizona State University, Glendale, Arizona">
+        <div class="toprow">
+          <p class="role">Forensic Psychology Assistant/Associate Professor or Clinical Assistant/Associate Professor</p>
+          <span class="when">Posted Oct 4</span>
+        </div>
+        <p class="orgline"><span class="org">Arizona State University</span><br><span class="loc">Glendale, Arizona</span></p>
+        <div class="cta">View post →</div>
+      </a>
+      <a class="job" href="#" aria-label="View post: Forensic Psychologist, Cook County Juvenile Court Clinic, Chicago, Illinois">
+        <div class="toprow">
+          <p class="role">Forensic Psychologist</p>
+          <span class="when">Posted Oct 4</span>
+        </div>
+        <p class="orgline"><span class="org">Cook County Juvenile Court Clinic — Department of Juvenile Probation, Office of the Chief Judge</span><br><span class="loc">Chicago, Illinois</span></p>
+        <div class="cta">View post →</div>
+      </a>
+      <a class="job" href="#" aria-label="View post: Certified Forensic Examiner / Senior Psychologist, Fulton State Hospital, Fulton, Missouri, remote position">
+        <div class="toprow">
+          <p class="role">Certified Forensic Examiner / Senior Psychologist</p>
+          <span class="when">Posted Oct 21</span>
+        </div>
+        <p class="orgline"><span class="org">Fulton State Hospital</span><br><span class="loc">Fulton, Missouri (Remote)</span></p>
+        <div class="cta">View post →</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ── Variant C ─────────────────────────────────────────────── -->
+  <section class="mock">
+    <span class="variant-label">C · Review table</span>
+    <h2>Compact table for fast scanning</h2>
+    <p class="variant-notes">Best when the audience reviews many postings at once. Sortable-looking column headers, zebra rows, tabular dates, full-row click. Collapses to stacked rows on phones.</p>
+
+    <div class="tableC">
+      <table>
+        <thead>
+          <tr><th>Position</th><th>Organization</th><th>Location</th><th>Posted</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="role"><a class="stretch" href="#" aria-label="View post: Assistant Professor of Psychology, St. Ambrose University">Assistant Professor of Psychology</a></td>
+            <td>St. Ambrose University</td>
+            <td class="loc">Davenport, Iowa</td>
+            <td class="when">Nov 3, 2026</td>
+          </tr>
+          <tr>
+            <td class="role"><a class="stretch" href="#" aria-label="View post: Forensic Psychology Assistant/Associate Professor or Clinical Assistant/Associate Professor, Arizona State University">Forensic Psychology Assistant/Associate Professor or Clinical Assistant/Associate Professor</a></td>
+            <td>Arizona State University</td>
+            <td class="loc">Glendale, Arizona</td>
+            <td class="when">Oct 4, 2026</td>
+          </tr>
+          <tr>
+            <td class="role"><a class="stretch" href="#" aria-label="View post: Forensic Psychologist, Cook County Juvenile Court Clinic">Forensic Psychologist</a></td>
+            <td>Cook County Juvenile Court Clinic — Department of Juvenile Probation, Office of the Chief Judge</td>
+            <td class="loc">Chicago, Illinois</td>
+            <td class="when">Oct 4, 2026</td>
+          </tr>
+          <tr>
+            <td class="role"><a class="stretch" href="#" aria-label="View post: Certified Forensic Examiner / Senior Psychologist, Fulton State Hospital">Certified Forensic Examiner / Senior Psychologist</a></td>
+            <td>Fulton State Hospital</td>
+            <td class="loc">Fulton, Missouri (Remote)</td>
+            <td class="when">Oct 21, 2026</td>
+          </tr>
+          <tr>
+            <td class="role"><a class="stretch" href="#" aria-label="View post: Assistant Professor of Teaching, Criminology, Law and Society, UC Irvine">Assistant Professor of Teaching</a></td>
+            <td>Criminology, Law &amp; Society / UC Irvine</td>
+            <td class="loc">Irvine, California</td>
+            <td class="when">Sep 9, 2026</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

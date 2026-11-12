@@ -89,12 +89,22 @@ div(
 
 
 
+::: {.column-screen}
+::: {.jobs-columns}
+
+::: {.jobs-col}
 ## {{< fa graduation-cap >}} Academic Positions {#academic-positions}
 
 ::: {#academic}
 :::
+:::
 
+::: {.jobs-col}
 ## {{< fa user-tie >}} Professional Positions {#professional-positions}
 
 ::: {#professional}
+:::
+:::
+
+:::
 :::
