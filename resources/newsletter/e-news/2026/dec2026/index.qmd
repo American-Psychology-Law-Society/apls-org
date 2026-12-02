@@ -1,0 +1,15 @@
+---
+title: December 2026
+date: 12/1/2026
+image: logo.png
+image-alt: Snow-covered evergreen trees beneath a blue sky
+links:
+- icon: file-earmark-pdf
+  name: Download
+  url: dec2026.pdf
+
+---
+
+```{=html}
+<iframe class="news ar4x3" src="./dec2026.html" title="December 2026 Newsletter"></iframe>
+```
