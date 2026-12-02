@@ -75,7 +75,14 @@
   },
   {
     "listing": "/conferences/preconference/index.html",
-    "items": []
+    "items": [
+      "/conferences/preconference/workshop_1/index.html",
+      "/conferences/preconference/workshop_2/index.html",
+      "/conferences/preconference/workshop_3/index.html",
+      "/conferences/preconference/workshop_4/index.html",
+      "/conferences/preconference/workshop_5/index.html",
+      "/conferences/preconference/workshop_6/index.html"
+    ]
   },
   {
     "listing": "/about/leadership.html",

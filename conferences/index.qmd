@@ -26,6 +26,9 @@ info <- setNames(as.list(conf_info$value), conf_info$key)
 info <- lapply(info, function(x) if (is.na(x)) "" else x)
 rates <- read_csv(file.path(data_dir, "registration-rates.csv"),
                   col_types = cols(.default = "c"), show_col_types = FALSE)
+workshop_slugs <- read_csv(file.path(data_dir, "workshops.csv"),
+                           col_types = cols_only(slug = "c"))$slug
+workshops_available <- any(nzchar(workshop_slugs, keepNA = TRUE), na.rm = TRUE)
 
 # Derive CFP status for the banner
 # Priority: if submission_portal_url is set → "open"
@@ -314,7 +317,8 @@ if (cfp_status == "open" && nzchar(info$submission_portal_url)) {
 ::: {.grid__item}
 ##### Thursday, March 18
 
-- Preconference Workshops
+- Open Plenary
+- Paper & Symposium Sessions
 - Evening Welcome Reception
 :::
 
@@ -330,7 +334,7 @@ if (cfp_status == "open" && nzchar(info$submission_portal_url)) {
 ##### Saturday, March 20
 
 - Morning Paper & Symposium Sessions
-- Data Blitz
+- Evening Poster Session
 - Closing Events
 :::
 
@@ -442,7 +446,7 @@ cat(knitr::kable(rates,
 
 ::: simple-info-center
 
-[`r info$preconference_note`]{.h5}
+[`r if (workshops_available) "Workshop descriptions are available." else info$preconference_note`]{.h5}
 
 :::
 

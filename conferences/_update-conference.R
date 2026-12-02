@@ -1,22 +1,16 @@
 # Update the conference pages from the AP-LS Conference Google Sheet.
 # ---------------------------------------------------------------
 
-library(googlesheets4)
 library(dplyr)
 library(readr)
 library(here)
-
-# Private sheet: reuse the OAuth token established by
-# googledrive::drive_auth(). This does not change the Sheet's permissions.
-if (!googledrive::drive_has_token()) {
-  googledrive::drive_auth()
-}
-googlesheets4::gs4_auth(token = googledrive::drive_token())
 
 # sheet id remains the same 
 SHEET_ID <- "1269j-Ty_EEvj4C7w-EUDCUWcgWHh89gSYjfgw2II5Ds"
 
 data_dir <- here("conferences", "data")
+workshop_cols <- c("slug", "title", "subtitle", "date", "authors", "categories",
+                   "description", "objectives", "credits", "time")
 
 # ---- part 1: pull the Sheet into local CSVs -----------------------------
 
@@ -29,13 +23,16 @@ tabs <- list(
   list(tab = "workshop-rates",     file = "workshop-rates.csv",
        cols = c("type", "status", "early_bird", "regular")),
   list(tab = "workshops",          file = "workshops.csv",
-       cols = c("slug", "title", "subtitle", "date", "authors", "categories",
-                "description", "objectives", "credits", "time"))
+       cols = workshop_cols)
 )
 
 write_tab <- function(spec) {
-  d <- read_sheet(SHEET_ID, sheet = spec$tab)
-  d <- dplyr::select(d, dplyr::any_of(spec$cols))
+  d <- googlesheets4::read_sheet(SHEET_ID, sheet = spec$tab)
+  if (spec$tab == "workshops") {
+    d <- validate_workshops(d)
+  } else {
+    d <- dplyr::select(d, dplyr::any_of(spec$cols))
+  }
 
   # Safety: never overwrite a good CSV with an empty pull (blank or
   # mis-named tab, or a transient read). Warn and leave the file untouched.
@@ -54,6 +51,42 @@ write_tab <- function(spec) {
 
 # build workshop pages from workshops.csv 
 
+validate_workshops <- function(workshops) {
+  missing <- setdiff(workshop_cols, names(workshops))
+  if (length(missing)) {
+    stop("Missing workshop columns: ", paste(missing, collapse = ", "), call. = FALSE)
+  }
+  workshops <- workshops[, workshop_cols]
+  workshops[] <- lapply(workshops, as.character)
+  blank <- do.call(cbind, lapply(workshops, function(x) is.na(x) | !nzchar(trimws(x))))
+  incomplete <- which(rowSums(blank) > 0 & rowSums(blank) < length(workshop_cols))
+  if (length(incomplete)) {
+    stop("Incomplete workshop data in sheet row(s): ",
+         paste(incomplete + 1L, collapse = ", "), call. = FALSE)
+  }
+  workshops <- workshops[rowSums(blank) == 0, , drop = FALSE]
+  if (anyDuplicated(tolower(workshops$slug)) ||
+      any(!grepl("^[A-Za-z0-9][A-Za-z0-9_-]*$", workshops$slug))) {
+    stop("Workshop slugs must be unique folder names using letters, numbers, hyphens or underscores.",
+         call. = FALSE)
+  }
+  dates <- as.Date(workshops$date, format = "%Y-%m-%d")
+  us_dates <- grepl("^\\d{1,2}/\\d{1,2}/\\d{4}$", workshops$date)
+  dates[us_dates] <- as.Date(workshops$date[us_dates], format = "%m/%d/%Y")
+  if (anyNA(dates) ||
+      any(!us_dates & format(dates, "%Y-%m-%d") != workshops$date)) {
+    stop("Invalid workshop date. Use a date cell or YYYY-MM-DD.", call. = FALSE)
+  }
+  workshops$date <- as.character(dates)
+  workshops
+}
+
+read_workshops <- function(file) {
+  workshops <- readr::read_csv(file, col_types = readr::cols(.default = "c"))
+  readr::stop_for_problems(workshops)
+  validate_workshops(workshops)
+}
+
 yaml_scalar <- function(x) {
   # double-quote a YAML scalar, escaping quotes and backslashes
   x <- gsub("\\", "\\\\", x, fixed = TRUE)
@@ -70,9 +103,10 @@ yaml_list <- function(values) {
 workshop_qmd <- function(row) {
   authors    <- strsplit(row$authors, ";", fixed = TRUE)[[1]]
   categories <- strsplit(row$categories, ";", fixed = TRUE)[[1]]
-  objectives <- strsplit(row$objectives, ";", fixed = TRUE)[[1]]
+  objectives <- strsplit(row$objectives, "(?<!\\\\);", perl = TRUE)[[1]]
+  objectives <- gsub("\\;", ";", objectives, fixed = TRUE)
   description <- gsub("\r\n", "\n", row$description)
-  description <- paste0("  ", gsub("\n", "\n  ", description, fixed = TRUE))
+  description <- gsub("(?m)^(.+)", "  \\1", description, perl = TRUE)
 
   paste0(
     "---\n",
@@ -99,8 +133,7 @@ build_workshop_pages <- function() {
     message("No workshops.csv yet; skipping workshop pages.")
     return(invisible(NULL))
   }
-  w <- readr::read_csv(workshops_file, col_types = readr::cols(.default = "c"))
-  w <- w[nzchar(w$slug), , drop = FALSE]
+  w <- read_workshops(workshops_file)
   if (nrow(w) == 0) {
     message("No workshops listed yet; skipping workshop pages.")
     return(invisible(NULL))
@@ -123,10 +156,26 @@ build_workshop_pages <- function() {
 
 # run it 
 
-if (identical(SHEET_ID, "PASTE-THE-SHEET-ID-HERE")) {
+args <- if (sys.nframe() == 0L) commandArgs(trailingOnly = TRUE) else character()
+if (length(args)) {
+  if (length(args) != 2L || args[1] != "--workshops-csv") {
+    stop("Usage: Rscript conferences/_update-conference.R [--workshops-csv FILE]",
+         call. = FALSE)
+  }
+  workshops <- read_workshops(args[2])
+  if (!nrow(workshops)) {
+    stop("The workshop CSV is empty.", call. = FALSE)
+  }
+  readr::write_csv(workshops, file.path(data_dir, "workshops.csv"))
+} else if (identical(SHEET_ID, "PASTE-THE-SHEET-ID-HERE")) {
   message("No SHEET_ID set yet, so nothing was pulled from Google Drive.")
   message("Workshop pages will still be rebuilt from the local workshops.csv.")
 } else {
+  # The private Sheet uses the existing Google Drive OAuth token.
+  if (!googledrive::drive_has_token()) {
+    googledrive::drive_auth()
+  }
+  googlesheets4::gs4_auth(token = googledrive::drive_token())
   invisible(lapply(tabs, write_tab))
 }
 

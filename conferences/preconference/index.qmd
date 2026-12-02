@@ -2,6 +2,7 @@
 pagetitle: "2027 AP-LS Preconference Workshops"
 css: ../index.css
 listing:
+    id: workshops
     contents:
       - "**/*.qmd"
     type: grid
@@ -25,6 +26,9 @@ conf_info <- read_csv(file.path(data_dir, "info.csv"),
                       col_types = cols(.default = "c"), show_col_types = FALSE)
 info <- setNames(as.list(conf_info$value), conf_info$key)
 info <- lapply(info, function(x) if (is.na(x)) "" else x)
+workshop_slugs <- read_csv(file.path(data_dir, "workshops.csv"),
+                           col_types = cols_only(slug = "c"))$slug
+workshops_available <- any(nzchar(workshop_slugs, keepNA = TRUE), na.rm = TRUE)
 workshop_rates <- read_csv(file.path(data_dir, "workshop-rates.csv"),
                            col_types = cols(.default = "c"),
                            show_col_types = FALSE)
@@ -84,9 +88,18 @@ cat(rate_table("Half-Day"), sep = "\n")
 
 ## Descriptions & Details{#details}
 
-> `r info$preconference_note`
+```{r}
+#| echo: false
+#| results: asis
+if (!workshops_available &&
+    !is.null(info$preconference_note) && nzchar(info$preconference_note)) {
+  cat("> ", info$preconference_note, "\n", sep = "")
+}
+```
 
 *Attendees register for preconference workshops with their conference registration.*
+
+[{{< fa file-pdf aria-hidden="true" >}} Download Workshop Materials (PDF)](https://drive.google.com/file/d/1Z_sBXqdMCgNk4rAGXMcCAEn0hGUnhBQU/view){.btn .btn-outline-primary role="button"}
 
 ::: {#workshops}
 :::
