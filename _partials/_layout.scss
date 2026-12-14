@@ -391,52 +391,45 @@ a.btn-banner {
 }
 
 #title-block-header.award-post .quarto-title-banner {
-  h1.title {
-    color: var(--apls-banner-fg) !important;
-  }
-
-  .description {
-    color: var(--apls-banner-fg) !important;
+  // Keep the full-width banner visible beneath its content when browser
+  // dark-mode tools apply fallback colors to individual elements.
+  :where(*) {
+    background-color: transparent !important;
+    color: inherit !important;
   }
 
   .quarto-categories .quarto-category {
-    color: var(--apls-banner-fg) !important;
-    border: 1px solid var(--apls-banner-fg) !important;
-    background-color: transparent !important;
+    border: 1px solid currentColor !important;
     opacity: 1 !important;
   }
 
   .quarto-title-meta-heading {
-    color: var(--apls-banner-fg) !important;
     opacity: 0.75;
   }
 
-  .quarto-title-meta-contents,
-  .submission-info {
-    color: var(--apls-banner-fg) !important;
-  }
-
   .banner-back-link {
-    color: var(--apls-banner-fg) !important;
     opacity: 0.8;
 
     &:hover,
     &:focus {
       opacity: 1;
     }
+
+    &:focus-visible {
+      outline: 2px solid var(--apls-accent);
+      outline-offset: 3px;
+    }
   }
 
   .btn-banner {
-    color: var(--apls-banner-fg) !important;
     border: 1px solid var(--apls-accent) !important;
-    background-color: transparent !important;
 
     &:hover,
     &:focus,
     &:active,
     &.active {
-      background-color: var(--apls-accent) !important;
-      color: var(--apls-button-accent-fg) !important;
+      background-color: rgba($gold, 0.16) !important;
+      text-decoration: underline;
     }
   }
 }

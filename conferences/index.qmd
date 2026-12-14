@@ -439,7 +439,7 @@ cat(knitr::kable(rates,
 
 [[{{< fa calendar aria-hidden="true" >}} Wednesday, March 17, 2027]{.highlight}]{.h6}
 
-*Attendees will have the ability to register for the pre conference workshops with their conference registration.*
+*Attendees will have the ability to register for the preconference workshops with their conference registration.*
 
 ::: vspace
 :::
@@ -447,17 +447,6 @@ cat(knitr::kable(rates,
 ::: simple-info-center
 
 [`r if (workshops_available) "Workshop descriptions are available." else info$preconference_note`]{.h5}
-
-:::
-
-### {{< fa chalkboard-user >}} Workshops
-
-::: vspace
-:::
-
-::: simple-info-center
-
-Workshop topics, presenters, and pricing details are available on the preconference workshops page.
 
 [Pricing & Details {{< fa arrow-right aria-hidden="true" >}}](preconference/index.qmd){.btn-action .btn .btn-secondary .btn-lg role="button"}
 
@@ -468,6 +457,9 @@ Workshop topics, presenters, and pricing details are available on the preconfere
 
 :::
 
+## Sponsors 
+
+::: {.panel-tabset .box-shadow}
 
 ### {{< fa chalkboard-user >}} Partner with AP-LS
 
@@ -483,4 +475,5 @@ New for 2027, AP-LS is structuring sponsorship as a year-round relationship, wit
 
 :::
 
+:::
 

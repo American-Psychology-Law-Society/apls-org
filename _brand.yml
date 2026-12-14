@@ -56,14 +56,14 @@ typography:
       source: google
       weight: [400, 600, 700]
       style:  [normal, italic]
-    - family: lato
+    - family: Lato
       source: google
       weight: [400, 600, 700]
       style:  [normal, italic]
     
 
   base:
-    family: lato
+    family: Lato
     size:   1.1rem
     weight: 400
 
