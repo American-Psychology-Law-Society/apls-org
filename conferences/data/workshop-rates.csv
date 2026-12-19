@@ -1,9 +1,9 @@
 type,status,early_bird,regular
-Full-Day,Member,$200,$230
-Full-Day,Non-Member,$250,$280
-Full-Day,Student Member,$80,$100
-Full-Day,Student Non-member,$100,$120
-Half-Day,Member,$100,$115
-Half-Day,Non-Member,$125,$140
-Half-Day,Student Member,$40,$50
-Half-Day,Student Non-member,$50,$60
+Full-Day,Member,$240,$270
+Full-Day,Non-Member,$290,$320
+Full-Day,Student Member,$120,$165
+Full-Day,Student Non-member,$140,$140
+Half-Day,Member,$120,$135
+Half-Day,Non-Member,$145,$160
+Half-Day,Student Member,$60,$70
+Half-Day,Student Non-member,$70,$80
